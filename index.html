@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เกมคลิกกล่อง Ver.Mobile</title>
+  <style>
+    body {
+      text-align: center;
+      background: #f0f8ff;
+      font-family: sans-serif;
+      margin: 0;
+      padding: 10px;
+    }
+    h1 {
+      color: #333;
+      font-size: 6vw;
+    }
+    #gameArea {
+      position: relative;
+      width: 90vw;
+      height: 60vh;
+      margin: 10px auto;
+      border: 2px solid #333;
+      background: #fff;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+    #box {
+      width: 50px;
+      height: 50px;
+      background: red;
+      position: absolute;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    #score, #timer {
+      font-size: 5vw;
+      margin: 5px;
+    }
+    #gameOver {
+      font-size: 6vw;
+      color: darkred;
+      font-weight: bold;
+      display: none;
+    }
+    #resetBtn {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 20px;
+      font-size: 5vw;
+      border: none;
+      border-radius: 8px;
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+    #resetBtn:hover {
+      background: #45a049;
+    }
+    footer {
+      margin-top: 20px;
+      font-size: 4vw;
+      color: #555;
+    }
+    footer span {
+      font-weight: bold;
+      color: #222;
+    }
+
+    /* ปรับสำหรับจอเล็ก (มือถือ) */
+    @media (max-width: 600px) {
+      #box {
+        width: 40px;
+        height: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>🎮 เกมคลิกกล่อง</h1>
+  <div id="gameArea">
+    <div id="box"></div>
+  </div>
+  <p id="score">คะแนน: 0</p>
+  <p id="timer">เวลา: 30</p>
+  <p id="gameOver">⏰ เกมจบแล้ว!</p>
+  <button id="resetBtn">🔄 รีเซ็ตเกม</button>
+
+  <footer>
+      © เกมคลิกกล่อง By <span>สมาร์ท</span>
+  </footer>
+
+  <script>
+    const box = document.getElementById("box");
+    const gameArea = document.getElementById("gameArea");
+    const scoreDisplay = document.getElementById("score");
+    const timerDisplay = document.getElementById("timer");
+    const gameOverText = document.getElementById("gameOver");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let score, timeLeft, gameInterval, moveInterval;
+
+    function randomPosition() {
+      let maxX = gameArea.clientWidth - box.clientWidth;
+      let maxY = gameArea.clientHeight - box.clientHeight;
+      let x = Math.floor(Math.random() * maxX);
+      let y = Math.floor(Math.random() * maxY);
+      box.style.left = x + "px";
+      box.style.top = y + "px";
+    }
+
+    box.addEventListener("click", () => {
+      if (timeLeft > 0) {
+        score++;
+        scoreDisplay.textContent = "คะแนน: " + score;
+        randomPosition();
+      }
+    });
+
+    function startGame() {
+      score = 0;
+      timeLeft = 30;
+      scoreDisplay.textContent = "คะแนน: " + score;
+      timerDisplay.textContent = "เวลา: " + timeLeft;
+      gameOverText.style.display = "none";
+      resetBtn.style.display = "none";
+      box.style.display = "block";
+
+      moveInterval = setInterval(randomPosition, 1000);
+
+      gameInterval = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = "เวลา: " + timeLeft;
+
+        if (timeLeft <= 0) {
+          clearInterval(gameInterval);
+          clearInterval(moveInterval);
+          box.style.display = "none";
+          gameOverText.style.display = "block";
+          resetBtn.style.display = "inline-block";
+        }
+      }, 1000);
+
+      randomPosition();
+    }
+
+    resetBtn.addEventListener("click", () => {
+      startGame();
+    });
+
+    startGame();
+  </script>
+</body>
+</html>
